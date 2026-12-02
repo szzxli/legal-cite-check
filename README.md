@@ -1,9 +1,9 @@
 # legal-cite-check — does the case you cited exist, and is it the case you named?
-Live web tool: https://szzxli.github.io/legal-cite-check/
+Live web tool: https://verifycites.com/legal/?ref=gh-legal-cite-check
 
 > **Not legal advice. This tool only checks whether a cited case exists in CourtListener and whether the case name matches. It does not check whether the case supports your argument, whether quotes or pin cites are accurate, or whether the case is still good law. A case marked NOT FOUND may still exist (CourtListener's coverage is incomplete); a case marked VERIFIED may still be wrong for your purpose. Read every case you cite.**
 
-**Try it in your browser:** the GitHub Pages site (paste text; nothing leaves your browser). The browser page only extracts citations and shows manual-check links — it does not call CourtListener.
+**Try it in your browser:** Paste a motion or brief at https://verifycites.com/legal/?ref=gh-legal-cite-check. The page extracts each citation in the browser and, for a reported court citation, asks CourtListener whether a record exists at that volume and page (I&N Dec. citations are checked against a BIA library); the document stays in the browser and only the extracted citation is sent.
 
 ## What it checks / what it doesn't
 
@@ -17,8 +17,7 @@ accuracy, pin cites, good-law / overruled status (that needs a citator),
 statutes, regulations, law reviews, or `id.` / `supra` / short-form cites
 (those are labelled `NOT_CHECKED`).
 
-Target users, in order: US pro se litigants, solo and small-firm lawyers
-(≤5 attorneys), law-school clinics and legal-aid volunteers.
+Target users: solo and small-firm lawyers, paralegals, and law-school legal-writing courses.
 
 ## Labels (and what to do next)
 
@@ -27,8 +26,8 @@ See `docs/labels.md`. In short: `VERIFIED` (found, name matches),
 (more than one match), `MISMATCH` (a different case sits at this cite),
 `NOT_FOUND` (valid format, no case at this cite in CourtListener),
 `INVALID_REPORTER`, `RATE_LIMITED`, `NOT_CHECKED`. Uncertainty only ever
-downgrades a label, never upgrades it. This tool never describes a user's
-citation as fabricated, fake, or hallucinated.
+downgrades a label, never upgrades it. Labels describe only what
+CourtListener returned.
 
 ## Full check with CourtListener (CLI)
 
@@ -97,25 +96,26 @@ courts describe.
 
 ## Privacy
 
-See `docs/privacy.md`. Web page: text in memory only, no localStorage of
-brief text, no API calls, GoatCounter page views only. CLI: reports are
-written only where you ask; default request body is citation strings only.
+See `docs/privacy.md`. On the live page, the document stays in the browser
+and only the extracted citation is sent for a CourtListener lookup. CLI:
+reports are written only where you ask; default request body is citation
+strings only.
 
 ## Credits
 
 CourtListener / Free Law Project; eyecite (BSD-2-Clause); reporter table
 in `web/reporters.json` is a small hand-written table (see
 `VERIFICATION.md` — the full reporters-db dataset was not bundled).
-Benchmark discovery source: AI Hallucination Cases Database, Damien
-Charlotin (CC BY 4.0, with attribution) — used as a pointer to court
-decisions only; seed findings are pending live verification.
+Benchmark discovery source: see `benchmark/SOURCES.md` (CC BY 4.0, with
+attribution) — used as a pointer to court decisions only; seed findings
+are pending live verification.
 
 ## License
 
 MIT. See `LICENSE`.
 ## v2 (local-only prototype): trilingual web UI + opinion translation viewer
 
-**Status: v2 is deployed on GitHub Pages (see Live web tool link above).**
+**Status: the public page is the live tool linked at the top. The notes below describe local files under `web/` in this repository.**
 
 New in v2:
 
@@ -148,7 +148,7 @@ Machine-translation limits (read before relying on any translation):
   To enable it, the user enters their own LibreTranslate-compatible
   `/translate` URL; that pasted opinion text is then sent to that
   endpoint (and only there). With no endpoint configured, the page says
-  so clearly instead of inventing translated text.
+  so clearly and leaves the text untranslated.
 - v2 assumes the pasted opinion is in English. Legal machine
   translation can mistranslate holdings, negations, and conditions;
   Spanish output is generally stronger than Chinese for legal English,
@@ -156,9 +156,10 @@ Machine-translation limits (read before relying on any translation):
   original. This viewer does not fetch opinions from CourtListener
   itself \u2014 the user pastes the text.
 - No server, no cost, no token: v2 adds no backend and no
-  CourtListener token use. Web citation checking still makes no API
-  calls; the only network call v2 can ever make is the user's own
-  translation endpoint, only when they configure one.
+  CourtListener token use. Citation extraction in these local files
+  does not send the document. Translation runs only if the user sets
+  an endpoint. A briefing fetch, described below, can send saved
+  court, topic, and citation query strings when the user asks for it.
 
 ### Query auto-translation (v2 behaviour)
 
@@ -176,8 +177,7 @@ cite. Query translation shares the opinion viewer's user-supplied
 LibreTranslate-compatible endpoint setting (source = UI language,
 target = English). If no endpoint is configured, or translation fails,
 the page says so plainly, generates no English query, claims no English
-search, and runs citation extraction on the original query only -- a
-fake or guessed translation is never used as a search query.
+search, and runs citation extraction on the original query only.
 
 ## Daily Legal Briefing ("每日法律简报") — local-only, first version
 
@@ -206,16 +206,16 @@ Limits (read before relying on any briefing item):
 
 - NO email push, NO account, NO server, NO CourtListener token.
   Preferences live only in browser localStorage, with a clear-all button.
-- NO invented rules or deadlines. The rules/deadlines bucket comes ONLY
-  from entries the user typed (each with a date and a source link);
+- The rules/deadlines bucket comes ONLY from entries the user typed
+  (each with a date and a source link);
   countdowns are computed from those dates alone. If nothing is
   verified, that bucket honestly shows empty.
-- NO invented summaries: item text uses only title/court/date/snippet
+- Item text uses only title/court/date/snippet
   fields from the source. The why-line is generated from the match and
   is labelled as such. Not legal advice — read every original.
 - The live fetch runs only when the user clicks "Get today's briefing"
   and sends only saved court/topic/citation query strings (never brief
   text). If the fetch is blocked (sign-in, CORS, or rate limit), the
   page says so plainly and falls back to manual mode (user-pasted
-  CourtListener links/text, ranked the same way). Nothing is fabricated
-  to fill the briefing.
+  CourtListener links/text, ranked the same way). The page does not add
+  items to fill the briefing.
