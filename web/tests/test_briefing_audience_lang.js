@@ -9,8 +9,19 @@ const path = require("path");
 
 const { I18N } = require("../i18n.js");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-assert.ok(html.includes('data-i18n="briefingAudience"'),
-  "index.html must carry a briefingAudience element");
+// web/index.html has been a redirect page to verifycites.com/legal/ since
+// 10/27; the old page markup no longer lives in this repo. When it is the
+// redirect page, the index.html markup assertions are skipped (same pattern
+// as tests/test_web.py); the JS module assertions below still run.
+const REDIRECT_TARGET = "https://verifycites.com/legal/";
+const indexIsRedirect = html.includes('http-equiv="refresh"') && html.includes(REDIRECT_TARGET);
+const SKIP_MSG = "skipped: index.html is a redirect to verifycites.com/legal";
+if (indexIsRedirect) {
+  console.log(SKIP_MSG + " (index.html briefingAudience element check)");
+} else {
+  assert.ok(html.includes('data-i18n="briefingAudience"'),
+    "index.html must carry a briefingAudience element");
+}
 
 // Minimal stub document: one [data-i18n] element, the briefing audience line,
 // starting with the English static fallback text from index.html.
