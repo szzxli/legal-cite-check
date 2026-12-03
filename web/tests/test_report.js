@@ -106,7 +106,15 @@ for (const lang of ["es", "zh"]) {
     "i18n keys equal for " + lang);
 }
 const htmlSrc = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-assert.ok(htmlSrc.includes('id="reportSection"'), "report section in page");
-assert.ok(htmlSrc.includes('src="report.js"'), "report.js loaded");
+// web/index.html has been a redirect page to verifycites.com/legal/ since
+// 10/27; skip only the page-markup checks then (same pattern as
+// tests/test_web.py). The report-generation checks above always run.
+const REDIRECT_TARGET = "https://verifycites.com/legal/";
+if (htmlSrc.includes('http-equiv="refresh"') && htmlSrc.includes(REDIRECT_TARGET)) {
+  console.log("skipped: index.html is a redirect to verifycites.com/legal (report section / report.js script tag checks)");
+} else {
+  assert.ok(htmlSrc.includes('id="reportSection"'), "report section in page");
+  assert.ok(htmlSrc.includes('src="report.js"'), "report.js loaded");
+}
 
 console.log("web citation health report tests passed");

@@ -25,7 +25,7 @@ def test_disclaimer_exact_in_all_report_formats():
     assert DISCLAIMER in to_markdown(report)
     assert DISCLAIMER in to_json(report)
     assert DISCLAIMER in to_html(report)
-    for path in (ROOT / "README.md", ROOT / "DISCLAIMER.md", ROOT / "web" / "index.html"):
+    for path in (ROOT / "README.md", ROOT / "DISCLAIMER.md", ROOT / "web" / "i18n.js"):
         assert DISCLAIMER in path.read_text(encoding="utf-8"), path
 
 
